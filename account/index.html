@@ -180,7 +180,7 @@
   <header>
     <h1 class="brand"><img src="https://firebasestorage.googleapis.com/v0/b/zerosfx-a74aa.firebasestorage.app/o/Logo.svg?alt=media&amp;token=53b40bb9-adec-43e1-8b14-0aad12bb729b" alt="zeroSFX" onerror="this.parentNode.classList.add('no-logo')"><span class="brand-text">zero<span>SFX</span></span><small>Account</small></h1>
     <span class="who" id="who"></span>
-    <a class="btn" href="../" style="text-decoration:none">Apri zeroSFX</a>
+    <a class="btn" href="../" style="text-decoration:none;color:var(--text)">Apri zeroSFX</a>
     <button class="btn" id="logoutBtn">Esci</button>
   </header>
   <section class="panel hidden" id="mainSec" style="margin-bottom:18px">
@@ -262,7 +262,11 @@ const toast = t => {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => e.classList.remove("show"), 3500);
 };
-const fnErr = e => (e && e.message ? e.message.replace(/^.*?:\s*/, "") : "errore") || "errore";
+const fnErr = e => {
+  const c = e && e.code || "";
+  if (c === "functions/internal" || c === "functions/not-found" || c === "functions/unavailable") return "La funzione guestAdmin non risponde: controlla che sia pubblicata (Console Firebase → Functions) e guarda i suoi log. Codice: " + c;
+  return (e && e.message ? e.message.replace(/^.*?:\s*/, "") : "errore") || "errore";
+};
 const PERMS = [ [ "shareLog", "Condividi le scalette", "L'account principale vede e modifica le sue scalette nel Log editor; l'ospite vede quelle della radio principale." ], [ "sfx", "Accesso agli effetti (SFX)", "Nella libreria di zerONAIR compaiono gli effetti di zeroSFX (solo ascolto)." ], [ "brani", "Accesso ai brani in cloud", "Nella libreria compaiono i Brani caricati su Firebase." ], [ "upload", "Può caricare brani nel tuo cloud", "Dal Log editor può aggiungere musica ai Brani (non cancellare)." ], [ "localOnly", "Solo file locali", "Niente effetti né brani dal cloud: usa solo le cartelle del suo PC. Le scalette restano comunque in cloud." ] ];
 const permsHTML = (p, prefix) => PERMS.map(([k, t, d]) => `<label class="perm${p.localOnly && [ "sfx", "brani", "upload" ].includes(k) ? " off" : ""}"><input type="checkbox" data-perm="${k}" data-for="${prefix}"${p[k] ? " checked" : ""}><div><b>${t}</b><span>${d}</span></div></label>`).join("");
 const readPerms = root => Object.fromEntries(PERMS.map(([k]) => [ k, !!(root.querySelector(`[data-perm="${k}"]`) || {}).checked ]));
