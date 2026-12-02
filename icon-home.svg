@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="g" x1="255.59" y1="290.11" x2="768.41" y2="733.89" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff8548"/>
+      <stop offset=".55" stop-color="#ff1e60"/>
+      <stop offset="1" stop-color="#c0186a"/>
+    </linearGradient>
+    <filter id="glow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="30" result="blur"/>
+      <feFlood flood-color="#e81c60" flood-opacity=".35"/>
+      <feComposite in2="blur" operator="in" result="halo"/>
+      <feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#000"/>
+  <g transform="translate(512 512) scale(0.92) translate(-512 -512)">
+  <polygon fill="url(#g)" filter="url(#glow)" points="255.59 290.11 255.59 362.55 661.65 362.55 376.99 733.89 469.75 733.89 768.41 344.76 768.41 290.11 255.59 290.11"/>
+  </g>
+</svg>
