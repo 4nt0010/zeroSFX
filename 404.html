@@ -2,18 +2,193 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#000000">
-<title>Pagina non trovata</title>
+<title>404 · Pagina non trovata · zeroshoot</title>
 <script>!function(){var p=location.pathname.replace(/\/+$/,"").toLowerCase(),map={"/admin.html":"/zerosfx/admin/","/admin":"/zerosfx/admin/","/index.html":"/zerosfx/","/zerosfx/admin.html":"/zerosfx/admin/","/onair":"/zeronair/","/onair.html":"/zeronair/","/zeronair.html":"/zeronair/"};map[p]&&location.replace(map[p])}();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #08070a; --card: #16131a;
+    --mag: #ff1e60; --mag-2: #ff5c8a; --pink: #ff8fb0;
+    --orange: #ff8548; --purple: #37146a; --violet: #6d3bd6;
+    --text: #f2eef4; --muted: #9b95a3; --dim: #6b6472;
+    --border: rgba(255,30,96,.16); --border-strong: rgba(255,30,96,.4);
+    --display: 'Chakra Petch', sans-serif; --body: 'Inter', sans-serif; --mono: 'JetBrains Mono', monospace;
+  }
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+  html, body{ height: 100%; }
+  body{
+    background: var(--bg); color: var(--text); font-family: var(--body); overflow: hidden;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,30,96,.06) 1px, transparent 0),
+      radial-gradient(ellipse 70% 45% at 50% 108%, rgba(255,90,60,.22), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 50% -10%, rgba(80,40,180,.22), transparent 70%);
+    background-size: 26px 26px, 100% 100%, 100% 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  a{ color: inherit; text-decoration: none; }
+  
+  .corner{ position: fixed; top: max(22px, env(safe-area-inset-top)); font: 500 13px/1 var(--mono); color: var(--muted); letter-spacing: .02em; z-index: 5; }
+  .corner.l{ left: 28px; } .corner.r{ right: 28px; }
+  .corner b{ color: var(--mag-2); font-weight: 500; }
+  .foot{ position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); text-align: center; font: 400 12.5px/1.6 var(--mono); color: var(--dim); z-index: 5; padding: 0 20px; }
+  .foot code{ color: var(--pink); }
+  .foot a{ color: var(--muted); border-bottom: 1px dashed var(--border-strong); }
+  .foot a:hover{ color: var(--text); }
+  
+  .stage{ position: fixed; inset: 0; display: grid; place-items: center; perspective: 1300px; }
+  .scene{ position: relative; width: min(640px, 92vw); aspect-ratio: 1.25; transform-style: preserve-3d; animation: drift 9s ease-in-out infinite; }
+  @keyframes drift{ 0%, 100%{ transform: rotateX(8deg) rotateY(-10deg) translateY(0); } 50%{ transform: rotateX(4deg) rotateY(-4deg) translateY(-10px); } }
+  
+  .eq{ position: absolute; left: 6%; right: 6%; bottom: 14%; height: 34%; display: flex; align-items: flex-end; gap: 1.2%; opacity: .5; transform: translateZ(-120px); filter: blur(.2px); }
+  .eq i{ flex: 1; height: 100%; border-radius: 3px 3px 1px 1px; transform-origin: bottom; background: linear-gradient(to top, var(--mag), var(--violet)); animation: bar var(--d, 1s) ease-in-out var(--dl, 0s) infinite alternate; transform: scaleY(.15); }
+  @keyframes bar{ to{ transform: scaleY(var(--h, .8)); } }
+  
+  .num{
+    position: absolute; left: 50%; top: 9%; transform: translateX(-50%) translateZ(0) rotate(-6deg);
+    font: 700 clamp(130px, 31vw, 250px)/.85 var(--display); letter-spacing: -.04em; color: #fbfaff; white-space: nowrap; user-select: none;
+    text-shadow:
+      1px 1px 0 #ff7a4d, 2px 2px 0 #ff704f, 3px 3px 0 #ff6651, 4px 4px 0 #ff5c53, 5px 5px 0 #ff5255,
+      6px 6px 0 #ff4857, 7px 7px 0 #ff3e59, 8px 8px 0 #ff345b, 9px 9px 0 #ff2a5d, 10px 10px 0 #ff1e60,
+      11px 11px 0 #f01a60, 12px 12px 0 #e01760, 13px 13px 0 #cc1460,
+      18px 26px 40px rgba(255,30,96,.45), 0 0 80px rgba(255,30,96,.18);
+    animation: numFloat 6s ease-in-out infinite;
+  }
+  @keyframes numFloat{ 0%, 100%{ transform: translateX(-50%) rotate(-6deg) translateY(0); } 50%{ transform: translateX(-50%) rotate(-5deg) translateY(-8px); } }
+  
+  .folder{ position: absolute; left: 50%; top: 47%; width: min(400px, 72vw); aspect-ratio: 1.72; transform: translate(-50%, 0) translateZ(60px) rotate(4deg); transform-style: preserve-3d; cursor: pointer; border: 0; background: none; outline: none; -webkit-tap-highlight-color: transparent; }
+  .folder:focus-visible .front{ box-shadow: 0 0 0 3px var(--mag-2), 0 24px 60px -10px rgba(0,0,0,.7); }
+  .folder .back{ position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #2a1636, #170c22); box-shadow: 0 30px 60px -18px rgba(0,0,0,.8); transform: translateZ(-2px); }
+  .folder .back::before{ content: ''; position: absolute; left: 0; top: -14px; width: 42%; height: 30px; border-radius: 14px 14px 0 0; background: #2a1636; clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%); }
+  .folder .front{
+    position: absolute; inset: 12% 0 0; border-radius: 16px; transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2,.9,.2,1.15), filter .4s;
+    background: linear-gradient(170deg, rgba(255,255,255,.34) 0%, rgba(255,143,176,.32) 34%, rgba(255,30,96,.42) 62%, rgba(109,59,214,.78) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid rgba(255,255,255,.32); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 24px 60px -10px rgba(0,0,0,.7);
+    overflow: hidden;
+  }
+  .folder .front::before{ content: ''; position: absolute; left: -10%; top: 0; width: 120%; height: 40%; background: linear-gradient(to bottom, rgba(255,255,255,.28), transparent); }
+  .folder .front .sheen{ position: absolute; inset: -40% auto -40% -30%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: sheen 5.5s ease-in-out infinite; }
+  @keyframes sheen{ 0%, 60%{ left: -40%; } 100%{ left: 130%; } }
+  .folder .front .lbl{ position: absolute; left: 18px; bottom: 16px; font: 500 12px/1.3 var(--mono); color: rgba(255,255,255,.85); letter-spacing: .03em; text-align: left; }
+  .folder .front .lbl b{ display: block; font: 700 17px/1.2 var(--display); color: #fff; letter-spacing: .01em; }
+  .folder .x{ position: absolute; left: 50%; bottom: -26px; width: 58px; height: 58px; transform: translateX(-50%) translateZ(30px); border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--mag); box-shadow: 0 10px 30px -6px rgba(255,30,96,.8), 0 0 0 6px rgba(255,255,255,.08); transition: transform .5s cubic-bezier(.2,.9,.2,1.3), background .3s, color .3s; }
+  .folder .x svg{ width: 24px; height: 24px; transition: transform .5s; }
+  .folder:hover .front{ filter: brightness(1.08); transform: rotateX(-12deg); }
+  .folder:hover .x{ transform: translateX(-50%) translateZ(30px) scale(1.08); }
+  .hint{ position: absolute; left: 50%; top: calc(47% + min(400px, 72vw) / 1.72 + 46px); transform: translateX(-50%) rotate(4deg); font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; letter-spacing: .04em; animation: hint 2.4s ease-in-out infinite; pointer-events: none; }
+  @keyframes hint{ 0%, 100%{ opacity: .45; } 50%{ opacity: 1; } }
+  
+  .open .folder .front{ transform: rotateX(-78deg); filter: brightness(.9); }
+  .open .folder .x{ background: var(--mag); color: #fff; transform: translateX(-50%) translateY(36px) translateZ(90px) rotate(90deg) scale(.9); }
+  .open .folder .front .lbl{ opacity: 0; }
+  .open .fx{ opacity: .35; }
+  .fx{ transition: opacity .4s; }
+  .open .hint{ opacity: 0 !important; animation: none; }
+  .open .num{ filter: blur(3px) brightness(.55); transition: filter .6s; }
+  .pads{ position: absolute; left: 50%; bottom: 62%; width: min(560px, 94vw); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; transform: translate(-50%, 0) translateZ(90px); pointer-events: none; }
+  .pad{
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-width: 0; text-align: left;
+    background: rgba(22,19,26,.92); border: 1px solid var(--border); border-radius: 22px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px -16px rgba(0,0,0,.8);
+    opacity: 0; transform: translateY(70px) scale(.6) rotate(var(--r, 0deg)); transition: transform .55s cubic-bezier(.2,.9,.25,1.25), opacity .35s, border-color .25s, box-shadow .3s;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+  .open .pads{ pointer-events: auto; }
+  .open .pad{ opacity: 1; transform: none; }
+  .pad:hover, .pad:focus-visible{ border-color: var(--mag-2); box-shadow: 0 0 0 1px rgba(255,30,96,.35), 0 0 34px -6px rgba(255,30,96,.55); outline: none; }
+  .pad:hover .play, .pad:focus-visible .play{ transform: scale(1.06); }
+  .play{ width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--mag), #8f0c3a); color: #180614; box-shadow: 0 8px 22px -6px rgba(255,30,96,.9), 0 0 0 1px rgba(255,160,190,.25); transition: transform .15s; }
+  .play svg{ width: 16px; height: 16px; margin-left: 2px; }
+  .pad .t{ min-width: 0; }
+  .pad b{ display: block; font: 700 17px/1.15 var(--display); color: var(--text); }
+  .pad small{ display: block; font: 400 11.5px/1.4 var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pad .dur{ margin-left: auto; white-space: nowrap; flex: none; font: 500 11px/1 var(--mono); color: var(--mag-2); }
+  
+  .fx{ position: absolute; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; background: linear-gradient(135deg, var(--mag), #8f0c3a); color: #180614; box-shadow: 0 8px 22px -6px rgba(255,30,96,.85), 0 0 0 1px rgba(255,160,190,.22); animation: bob var(--t, 6s) ease-in-out var(--dl, 0s) infinite; -webkit-tap-highlight-color: transparent; }
+  .fx svg{ width: 40%; height: 40%; margin-left: 6%; }
+  .fx.ghost{ background: rgba(22,19,26,.85); color: var(--mag-2); border: 1px solid var(--border-strong); box-shadow: none; }
+  .fx.on{ animation: bob var(--t, 6s) ease-in-out var(--dl, 0s) infinite, pulse 1.2s ease-in-out infinite; }
+  .fx.on::after{ content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(255,92,138,.6); animation: ring 1.2s ease-out infinite; }
+  @keyframes bob{ 0%, 100%{ transform: translateY(0) rotate(var(--r, 0deg)); } 50%{ transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1)); } }
+  @keyframes pulse{ 50%{ box-shadow: 0 0 0 1px rgba(255,92,138,.55), 0 0 40px -4px rgba(255,30,96,.85); } }
+  @keyframes ring{ from{ transform: scale(.9); opacity: 1; } to{ transform: scale(1.5); opacity: 0; } }
+  
+  .chip{ position: absolute; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 9px; border-radius: 16px; background: rgba(22,19,26,.9); border: 1px solid var(--border); box-shadow: 0 0 0 1px rgba(255,30,96,.25), 0 0 28px -8px rgba(255,30,96,.55); animation: bob 7s ease-in-out infinite; }
+  .chip .mini{ width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--mag), #8f0c3a); color: #180614; flex: none; }
+  .chip .mini svg{ width: 11px; height: 11px; }
+  .chip b{ display: block; font: 600 11px/1.2 var(--mono); color: var(--text); letter-spacing: .02em; }
+  .chip .bar{ position: relative; height: 3px; width: 120px; margin-top: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .chip .bar i{ position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--orange), var(--mag)); animation: prog 4s linear infinite; }
+  .chip .tm{ font: 500 10.5px/1 var(--mono); color: var(--mag-2); }
+  @keyframes prog{ to{ width: 100%; } }
+  @media (max-width: 620px){
+    .corner{ font-size: 11px; } .corner.l{ left: 16px; } .corner.r{ right: 16px; }
+    .scene{ aspect-ratio: .78; width: 94vw; }
+    .num{ top: 14%; font-size: 36vw; }
+    .folder{ top: 46%; width: 80vw; }
+    .hint{ top: calc(46% + 80vw / 1.72 + 44px); }
+    .pads{ grid-template-columns: 1fr; width: 88vw; bottom: 58%; gap: 9px; }
+    .pad{ padding: 11px 13px; border-radius: 18px; }
+    .play{ width: 40px; height: 40px; }
+    .chip{ display: none; }
+    .open .fx{ opacity: 0; pointer-events: none; }
+    .fx[data-snd="2"]{ top: 70% !important; right: 2% !important; }
+    .fx[data-snd="3"]{ top: 74% !important; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation: none !important; transition-duration: .01ms !important; }
+  }
+</style>
 </head>
-<body style="background:#08070a;color:#e9e4ee;font:15px system-ui,sans-serif;padding:40px;line-height:1.8">
-<h1 style="font-size:20px;margin:0 0 12px">Pagina non trovata</h1>
-<a href="/zerosfx/" style="color:#ff1e60">zeroSFX</a> · <a href="/zeronair/" style="color:#ff1e60">zerONAIR</a> · <a href="/account/" style="color:#ff1e60">Account</a>
+<body>
+  <div class="corner l">zero<b>SFX</b> · error state</div>
+  <div class="corner r">404 · non trovata</div>
+
+  <main class="stage" id="stage">
+    <div class="scene" id="scene">
+      <div class="eq" id="eq" aria-hidden="true"></div>
+      <div class="num" aria-hidden="true">404</div>
+
+      
+      <button class="fx" style="left:2%;top:6%;width:52px;height:52px;--t:6.5s;--r:-8deg" aria-label="Suona un effetto" data-snd="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="fx ghost" style="right:4%;top:2%;width:40px;height:40px;--t:7.5s;--dl:-2s;--r:10deg" aria-label="Suona un effetto" data-snd="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="fx" style="right:-2%;top:46%;width:46px;height:46px;--t:5.8s;--dl:-1s;--r:6deg" aria-label="Suona un effetto" data-snd="2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="fx ghost" style="left:-1%;top:58%;width:36px;height:36px;--t:8s;--dl:-3s;--r:-12deg" aria-label="Suona un effetto" data-snd="3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+
+      <div class="chip" style="right:-16%;bottom:-9%" aria-hidden="true">
+        <span class="mini"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>
+        <span><b>FX - PAGINA NON TROVATA</b><span class="bar"><i></i></span></span>
+        <span class="tm">0:04</span>
+      </div>
+
+      
+      <button class="folder" id="folder" type="button" aria-expanded="false" aria-controls="pads" aria-label="Apri la cartella con le pagine del sito">
+        <span class="back"></span>
+        <span class="front"><span class="sheen"></span><span class="lbl"><b>Questa pagina non c'è</b><span id="path">/…</span></span></span>
+        <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      </button>
+      <div class="hint" id="hint">clicca la cartella ↑</div>
+
+      <nav class="pads" id="pads" aria-label="Pagine del sito">
+        <a class="pad" href="/zerosfx/" style="--i:0;--r:-4deg"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="t"><b>zeroSFX</b><small>zeroshoot.it/zerosfx</small></span><span class="dur">FX</span></a>
+        <a class="pad" href="/zeronair/" style="--i:1;--r:4deg"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="t"><b>zerONAIR</b><small>zeroshoot.it/zeronair</small></span><span class="dur">ON AIR</span></a>
+        <a class="pad" href="/account/" style="--i:2;--r:-3deg"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="t"><b>Account</b><small>zeroshoot.it/account</small></span><span class="dur">USER</span></a>
+        <a class="pad" href="/zerosfx/admin/" style="--i:3;--r:3deg"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="t"><b>Admin</b><small>zeroshoot.it/zerosfx/admin</small></span><span class="dur">ADMIN</span></a>
+      </nav>
+    </div>
+  </main>
+
+  <div class="foot">L'indirizzo <code id="path2">/</code> non esiste. Apri la cartella, oppure torna a <a href="/zerosfx/">zeroSFX</a>.</div>
+
+<script>!function(){var p=decodeURIComponent(location.pathname||"/");p.length>34&&(p=p.slice(0,32)+"…"),document.getElementById("path").textContent=p,document.getElementById("path2").textContent=p;for(var eq=document.getElementById("eq"),n=window.innerWidth<620?22:38,i=0;i<n;i++){var b=document.createElement("i");b.style.setProperty("--h",(.25+.75*Math.random()).toFixed(2)),b.style.setProperty("--d",(.45+.9*Math.random()).toFixed(2)+"s"),b.style.setProperty("--dl",(1.5*-Math.random()).toFixed(2)+"s"),eq.appendChild(b)}var stage=document.getElementById("stage"),folder=document.getElementById("folder");function setOpen(on){stage.classList.toggle("open",on),folder.setAttribute("aria-expanded",on?"true":"false"),folder.setAttribute("aria-label",on?"Chiudi la cartella":"Apri la cartella con le pagine del sito"),on&&blip(2)}folder.addEventListener("click",function(e){e.stopPropagation(),setOpen(!stage.classList.contains("open"))}),document.addEventListener("keydown",function(e){"Escape"===e.key&&setOpen(!1)}),document.addEventListener("click",function(e){e.target.closest(".pads, .folder, .fx")||setOpen(!1)});var scene=document.getElementById("scene");window.matchMedia("(pointer: fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&window.addEventListener("pointermove",function(e){var x=e.clientX/window.innerWidth-.5,y=e.clientY/window.innerHeight-.5;scene.style.animation="none",scene.style.transform="rotateX("+(6-10*y).toFixed(2)+"deg) rotateY("+(14*x-7).toFixed(2)+"deg)"});var ctx=null;function blip(kind){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext);var seqs=[[660,440],[880,1320],[520,390,260],[740,990],[440,660,880]],seq=seqs[kind%seqs.length],t=ctx.currentTime;seq.forEach(function(f,k){var o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle",o.frequency.value=f,g.gain.setValueAtTime(1e-4,t+.09*k),g.gain.exponentialRampToValueAtTime(.18,t+.09*k+.01),g.gain.exponentialRampToValueAtTime(1e-4,t+.09*k+.16),o.connect(g).connect(ctx.destination),o.start(t+.09*k),o.stop(t+.09*k+.18)})}catch(e){}}Array.prototype.forEach.call(document.querySelectorAll(".fx"),function(b){b.addEventListener("click",function(e){e.stopPropagation(),b.classList.add("on"),blip(+b.dataset.snd||0),clearTimeout(b._t),b._t=setTimeout(function(){b.classList.remove("on")},1400)})}),Array.prototype.forEach.call(document.querySelectorAll(".pad"),function(a){a.addEventListener("pointerenter",function(){ctx&&blip(4)})})}();</script>
 </body>
 </html>
