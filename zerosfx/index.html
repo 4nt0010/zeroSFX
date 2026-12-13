@@ -1227,7 +1227,10 @@
   .ed-spk-name{ min-width: 0; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 6px; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700; }
   .ed-spk-name:hover{ border-color: var(--border); }
   .ed-spk-name:focus{ outline: none; border-color: var(--orange-bright); background: rgba(255,255,255,0.04); }
-  @media (max-width: 560px){ .vr-part.spk{ grid-template-columns: 1fr auto auto; } }
+  .vr-part.spk.vrt{ grid-template-columns: 140px auto auto minmax(80px, 1fr) 44px auto auto; }
+  .vr-mode{ margin-bottom: 12px; }
+  .vr-mode button{ padding: 7px 16px; font-size: 13px; }
+  @media (max-width: 560px){ .vr-part.spk, .vr-part.spk.vrt{ grid-template-columns: 1fr auto auto; } }
   @media (max-width: 560px){
     .vr-part.ed-part{ grid-template-columns: 1fr auto auto; }
     .vr-part{ grid-template-columns: 1fr auto auto; padding: 10px 12px; }
@@ -3885,15 +3888,23 @@ html.oa-mobile .oa-vmtop{ grid-template-columns: 1fr; }
           <button type="button" class="ved-btn ved-ghost" id="vrChange" title="Scegli un file dal computer">Dal computer</button>
         </div>
 
+        
+        <div class="ved-seg vr-mode" role="group" aria-label="Cosa separare">
+          <button type="button" data-vrmode="stems" class="active">Voce e strumenti</button>
+          <button type="button" data-vrmode="spk">Chi parla</button>
+        </div>
         <div class="vr-settings">
-          <label class="ved-field"><span>Modello</span><select class="ved-select" data-vsepmodel aria-label="Modello di separazione"></select></label>
+          <label class="ved-field vr-spk-only" hidden><span>Persone</span><select class="ved-select" id="vrSpkN" aria-label="Quante persone parlano"><option value="0">Le conto io (automatico)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+          <button type="button" class="ved-btn ved-toggle vr-spk-only" id="vrSpkMusic" aria-pressed="true" hidden title="Prima toglie la musica con il modello scelto qui accanto, poi riconosce le voci: con la musica sotto sbaglia molto di più">Togli prima la musica</button>
+          <label class="ved-field"><span id="vrModelLbl">Modello</span><select class="ved-select" data-vsepmodel aria-label="Modello di separazione"></select></label>
           <label class="ved-field"><span>Qualità</span><select class="ved-select" data-vsepq aria-label="Qualità della separazione"></select></label>
           <label class="ved-field"><span>Formato</span><select class="ved-select" id="vrFormat" aria-label="Formato dei file scaricati e salvati"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
         </div>
-        <p class="vsep-info" data-vsepinfo></p>
+        <p class="vsep-info vr-spk-only" hidden>Trova chi parla e quando (interviste, dirette radio, podcast, vocali con più persone) e fa una traccia per ognuna: Speaker 1, Speaker 2… Dove parlano in due insieme non si può dividere: quei pezzi vanno in "Insieme". Il modello qui sopra serve solo a togliere la musica, se lo chiedi. I modelli per le voci (31 MB) si scaricano la prima volta e girano sul processore.</p>
+        <p class="vsep-info vr-stems-only" data-vsepinfo></p>
 
         <div class="vr-run">
-          <button type="button" class="ved-btn primary" id="vrRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="11" rx="3"></rect><path d="M1 10a5 5 0 0 0 10 0"></path><line x1="6" y1="15" x2="6" y2="19"></line><path d="M15 17V7l7-2v10"></path><circle cx="13.5" cy="17" r="2"></circle><circle cx="20.5" cy="15" r="2"></circle></svg><span data-vseprunlbl>Separa voce e base</span></button>
+          <button type="button" class="ved-btn primary" id="vrRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="11" rx="3"></rect><path d="M1 10a5 5 0 0 0 10 0"></path><line x1="6" y1="15" x2="6" y2="19"></line><path d="M15 17V7l7-2v10"></path><circle cx="13.5" cy="17" r="2"></circle><circle cx="20.5" cy="15" r="2"></circle></svg><span id="vrRunLbl">Separa voce e base</span></button>
           <button type="button" class="ved-btn ved-ghost" data-vsepcancel hidden>Interrompi</button>
         </div>
         <div class="vr-progress" id="vrProgress" hidden>
@@ -3944,6 +3955,7 @@ html.oa-mobile .oa-vmtop{ grid-template-columns: 1fr; }
           </div>
           
           <div class="vr-multi" id="vrMulti" hidden>
+            <canvas class="ed-spk-tl" id="vrSpkTl" hidden aria-label="Chi parla e quando"></canvas>
             <div class="vr-presets" id="vrPartPresets"></div>
             <div class="vr-parts" id="vrParts"></div>
           </div>
@@ -11150,6 +11162,34 @@ async function spkRun(buf, s0, s1, opts, onStatus) {
     };
 }
 
+function spkDrawTimeline(cv, r) {
+    if (!r || !cv) return;
+    const lanes = r.speakers.length || 1, dpr = window.devicePixelRatio || 1;
+    const w = Math.max(200, cv.clientWidth || 600), lh = 14, gap = 4, h = lanes * (lh + gap) + 16;
+    cv.style.height = h + "px";
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const sec = r.sec || 1;
+    r.speakers.forEach((segs, k) => {
+        const y = k * (lh + gap) + 2, p = r.parts[k];
+        g.fillStyle = "rgba(255,255,255,0.05)";
+        g.fillRect(0, y, w, lh);
+        g.fillStyle = p && p.color || "#888";
+        segs.forEach(([a, b]) => g.fillRect(a / sec * w, y, Math.max(1, (b - a) / sec * w), lh));
+    });
+    g.fillStyle = "rgba(255,255,255,0.45)";
+    g.font = "10px ui-monospace, monospace";
+    g.textBaseline = "bottom";
+    g.fillText("0:00", 2, h - 1);
+    const m = Math.floor(sec / 60), ss = Math.round(sec % 60);
+    g.textAlign = "right";
+    g.fillText(`${m}:${String(ss).padStart(2, "0")}`, w - 2, h - 1);
+    g.textAlign = "left";
+}
+
 function spkMixText(mix, names) {
     const keys = Object.keys(mix), n = k => names && names[k] || k;
     const on = keys.filter(k => mix[k] > 0), off = keys.filter(k => !(mix[k] > 0));
@@ -11206,7 +11246,8 @@ const vr = {
     seeking: false,
     raf: 0,
     tok: 0,
-    mix: []
+    mix: [],
+    mode: "stems"
 };
 
 const VR_DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
@@ -11238,7 +11279,7 @@ function vrSetBusy(on) {
     vrEl("vrRun").disabled = on || !vr.buf;
     vrEl("vrChange").disabled = on;
     vrEl("vrDropzone").classList.toggle("vr-disabled", on);
-    document.querySelectorAll("#tabVsep [data-vrlib], #tabVsep [data-vrdl], #tabVsep [data-vrsave], #tabVsep [data-vrstudio], #tabVsep [data-vsepmodel], #tabVsep [data-vsepq], #tabVsep [data-vrpp]").forEach(b => {
+    document.querySelectorAll("#tabVsep [data-vrlib], #tabVsep [data-vrdl], #tabVsep [data-vrsave], #tabVsep [data-vrstudio], #tabVsep [data-vsepmodel], #tabVsep [data-vsepq], #tabVsep [data-vrpp], #tabVsep [data-vrmode], #vrSpkN, #vrSpkMusic").forEach(b => {
         b.disabled = on;
     });
 }
@@ -11448,20 +11489,45 @@ async function vrSeparate() {
     const tok = vr.tok, buf = vr.buf;
     vrSetBusy(true);
     vrSetStatus("Preparo la separazione…");
+    const spkMode = vr.mode === "spk";
+    if (spkMode && buf.duration < 1) {
+        vrSetBusy(false);
+        vrSetStatus("Serve almeno un secondo di audio.", true);
+        return;
+    }
     try {
-        const stems = await vsepStems(buf, 0, buf.length, t => {
+        const onSt = t => {
             if (tok === vr.tok) vrSetStatus(t);
-        });
+        };
+        let stems;
+        if (spkMode) {
+            const r = await spkStems(buf, 0, buf.length, {
+                n: +vrEl("vrSpkN").value || 0,
+                music: vrEl("vrSpkMusic").getAttribute("aria-pressed") === "true"
+            }, onSt);
+            stems = {
+                parts: r.parts,
+                voc: null,
+                inst: null,
+                model: "",
+                spk: r
+            };
+        } else stems = await vsepStems(buf, 0, buf.length, onSt);
         if (tok !== vr.tok) return;
         vr.stems = stems;
         vr.pos = 0;
-        const mod = VSEP_CFG.models[stems.model] || VSEP_CFG.models.mdx;
         vrSetStatus("");
         vrShowResult();
         vrEl("vrResult").hidden = false;
         vrEl("vrDur").textContent = vrFmt(buf.duration);
         vrUpdatePos();
-        toast(`${stems.parts ? `${stems.parts.length} tracce separate` : "Voce e base separate"} con ${mod.name}${vsep.ep === "wasm" ? " (processore)" : ""}.`);
+        if (spkMode) {
+            const k = stems.spk.speakers.length;
+            toast(k ? `Trovate ${k} ${k === 1 ? "persona" : "persone"}${stems.spk.model ? ` (musica tolta con ${stems.spk.model})` : ""}: i nomi delle tracce si possono cambiare.` : "Non ho sentito nessuno parlare.");
+        } else {
+            const mod = VSEP_CFG.models[stems.model] || VSEP_CFG.models.mdx;
+            toast(`${stems.parts ? `${stems.parts.length} tracce separate` : "Voce e base separate"} con ${mod.name}${vsep.ep === "wasm" ? " (processore)" : ""}.`);
+        }
         vrEl("vrStatus").textContent = "";
     } catch (err) {
         console.error(err);
@@ -11473,6 +11539,38 @@ async function vrSeparate() {
 }
 
 vrEl("vrRun").addEventListener("click", vrSeparate);
+
+function vrRunLabel() {
+    vrEl("vrRunLbl").textContent = vr.mode === "spk" ? "Trova chi parla" : vsepIsMulti(vsepModel()) ? "Separa le tracce" : "Separa voce e base";
+}
+
+function vrSetMode(m) {
+    if (vr.busy || m === vr.mode) return;
+    vr.mode = m;
+    document.querySelectorAll("#tabVsep [data-vrmode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-vrmode") === m));
+    document.querySelectorAll("#tabVsep .vr-spk-only").forEach(el => {
+        el.hidden = m !== "spk";
+    });
+    document.querySelectorAll("#tabVsep .vr-stems-only").forEach(el => {
+        el.hidden = m === "spk";
+    });
+    vrEl("vrModelLbl").textContent = m === "spk" ? "Per la musica" : "Modello";
+    vrStop();
+    vr.stems = null;
+    vr.pos = 0;
+    vrEl("vrResult").hidden = true;
+    vrSetStatus("");
+    vrRunLabel();
+}
+
+document.querySelectorAll("#tabVsep [data-vrmode]").forEach(b => b.addEventListener("click", () => vrSetMode(b.getAttribute("data-vrmode"))));
+
+vrEl("vrSpkMusic").addEventListener("click", e => {
+    const b = e.currentTarget;
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+});
+
+document.addEventListener("zs-vsepmodel", vrRunLabel);
 
 const VR_PART_PRESETS = [ {
     k: "all",
@@ -11510,14 +11608,20 @@ function vrShowResult() {
     vrEl("vrStFiles").title = parts ? "Crea nello Studio un file per ogni traccia" : "Crea nello Studio due file: la voce e la base";
     vrEl("vrStMulti").textContent = parts ? "Tracce in multitraccia" : "Voce e base in multitraccia";
     vrEl("vrStMulti").title = parts ? "Ogni traccia su una traccia della multitraccia" : "Voce e base su due tracce della multitraccia";
+    const spkR = vr.stems && vr.stems.spk;
+    vrEl("vrSpkTl").hidden = !spkR;
     if (!parts) return;
     vr.mix = parts.map(() => ({
         vol: 1,
         mute: false,
         solo: false
     }));
-    vrEl("vrPartPresets").innerHTML = VR_PART_PRESETS.filter(p => !p.need || parts.some(x => x.key === p.need)).map(p => `<button type="button" class="ved-btn" data-vrpp="${p.k}">${p.label}</button>`).join("");
-    vrEl("vrParts").innerHTML = parts.map((p, i) => `<div class="vr-part" data-vrpart="${i}">\n        <span class="vr-part-name">${escapeHtml(p.name)}</span>\n        <button type="button" class="vr-pbtn" data-vrmute="${i}" aria-pressed="false" title="Muto: togli questa traccia">M</button>\n        <button type="button" class="vr-pbtn" data-vrsolo="${i}" aria-pressed="false" title="Solo: ascolta solo le tracce con S acceso">S</button>\n        <input type="range" min="0" max="100" step="1" value="100" data-vrvol="${i}" aria-label="Volume ${escapeHtml(p.name)}">\n        <span class="vr-part-val" data-vrval="${i}">100%</span>\n        <button type="button" class="ved-btn" data-vrdl="p${i}" title="Scarica la traccia ${escapeHtml(p.name)}">${VR_DL_SVG}Scarica</button>\n        <button type="button" class="ved-btn" data-vrsave="p${i}">Salva negli Effetti</button>\n      </div>`).join("");
+    vrEl("vrPartPresets").innerHTML = spkR ? vrSpkPresets().map(([k, l]) => `<button type="button" class="ved-btn" data-vrpp="${k}">${escapeHtml(l)}</button>`).join("") : VR_PART_PRESETS.filter(p => !p.need || parts.some(x => x.key === p.need)).map(p => `<button type="button" class="ved-btn" data-vrpp="${p.k}">${p.label}</button>`).join("");
+    if (spkR) {
+        vrEl("vrDlBothLbl").textContent = "Scarica tutte le tracce (zip)";
+        requestAnimationFrame(() => spkDrawTimeline(vrEl("vrSpkTl"), spkR));
+    }
+    vrEl("vrParts").innerHTML = parts.map((p, i) => `<div class="vr-part${spkR ? " spk vrt" : ""}" data-vrpart="${i}"${spkR ? ` style="--spk:${p.color || "#888"}"` : ""}>\n        ${spkR ? `<input type="text" class="ed-spk-name" data-vrname="${i}" value="${escapeHtml(p.name)}" maxlength="30" aria-label="Nome della traccia">` : `<span class="vr-part-name">${escapeHtml(p.name)}</span>`}\n        <button type="button" class="vr-pbtn" data-vrmute="${i}" aria-pressed="false" title="Muto: togli questa traccia">M</button>\n        <button type="button" class="vr-pbtn" data-vrsolo="${i}" aria-pressed="false" title="Solo: ascolta solo le tracce con S acceso">S</button>\n        <input type="range" min="0" max="100" step="1" value="100" data-vrvol="${i}" aria-label="Volume ${escapeHtml(p.name)}">\n        <span class="vr-part-val" data-vrval="${i}">100%</span>\n        <button type="button" class="ved-btn" data-vrdl="p${i}" title="Scarica la traccia ${escapeHtml(p.name)}">${VR_DL_SVG}Scarica</button>\n        <button type="button" class="ved-btn" data-vrsave="p${i}">Salva negli Effetti</button>\n      </div>`).join("");
     vrSyncParts();
 }
 
@@ -11546,11 +11650,28 @@ function vrSyncParts() {
 }
 
 function vrMixText() {
-    const parts = vrParts(), g = vrPartGains();
-    return vsepMixText(Object.fromEntries(parts.map((p, i) => [ p.key, g[i] ])));
+    const parts = vrParts(), g = vrPartGains(), mix = Object.fromEntries(parts.map((p, i) => [ p.key, g[i] ]));
+    if (vr.stems && vr.stems.spk) return spkMixText(mix, Object.fromEntries(parts.map(p => [ p.key, p.name ])));
+    return vsepMixText(mix);
+}
+
+function vrSpkPresets() {
+    const parts = vrParts(), pre = [ [ "all", "Tutte" ] ];
+    parts.filter(p => /^spk/.test(p.key)).forEach(p => pre.push([ "solo:" + p.key, "Solo " + p.name ]));
+    if (parts.some(p => p.key === "overlap")) pre.push([ "off:overlap", 'Togli "Insieme"' ]);
+    if (parts.some(p => p.key === "music")) pre.push([ "voices", "Solo voci" ]);
+    return pre;
 }
 
 vrEl("vrParts").addEventListener("input", e => {
+    const nm = e.target.closest("[data-vrname]");
+    if (nm && vrParts()) {
+        const p = vrParts()[+nm.getAttribute("data-vrname")], v = nm.value.trim();
+        p.name = v || p.key.replace(/^spk(\d+)$/, "Speaker $1").replace("overlap", "Insieme").replace("rest", "Pause").replace("music", "Musica e fondo");
+        const b = document.querySelector(`#vrPartPresets [data-vrpp="solo:${p.key}"]`);
+        if (b) b.textContent = "Solo " + p.name;
+        return;
+    }
     const r = e.target.closest("[data-vrvol]");
     if (!r) return;
     const i = +r.getAttribute("data-vrvol");
@@ -11585,7 +11706,7 @@ vrEl("vrPartPresets").addEventListener("click", e => {
     vr.mix = parts.map(p => ({
         vol: 1,
         solo: false,
-        mute: k === "novoc" ? p.key === "vocals" : k === "voc" ? p.key !== "vocals" : k === "nodrums" ? p.key === "drums" : k === "nobass" ? p.key === "bass" : false
+        mute: k.startsWith("solo:") ? p.key !== k.slice(5) : k === "off:overlap" ? p.key === "overlap" : k === "voices" ? p.key === "music" : k === "novoc" ? p.key === "vocals" : k === "voc" ? p.key !== "vocals" : k === "nodrums" ? p.key === "drums" : k === "nobass" ? p.key === "bass" : false
     }));
     vrSyncParts();
 });
@@ -11779,10 +11900,10 @@ function vrPart(k) {
         buf: microFades(vrMix())
     };
     if (/^p\d+$/.test(k)) {
-        const x = vrParts()[+k.slice(1)];
+        const x = vrParts()[+k.slice(1)], spkMode = !!(vr.stems && vr.stems.spk);
         return {
-            label: "traccia " + x.name.toLowerCase(),
-            file: x.name.toLowerCase(),
+            label: spkMode ? "traccia di " + x.name : "traccia " + x.name.toLowerCase(),
+            file: spkMode ? x.name.replace(/[\\/:*?"<>|]+/g, "-") : x.name.toLowerCase(),
             buf: microFades(cloneBuf(x.buf))
         };
     }
@@ -11800,7 +11921,7 @@ async function vrDownload(which) {
         const base = vrSafeName();
         const all = vrParts() ? vrParts().map((x, i) => "p" + i) : [ "voc", "inst" ];
         const parts = (which === "both" ? all : [ which ]).map(vrPart);
-        const zipName = `${base} (${vrParts() ? "tracce" : "voce e base"}).zip`;
+        const zipName = `${base} (${vr.stems && vr.stems.spk ? "chi parla" : vrParts() ? "tracce" : "voce e base"}).zip`;
         const files = [];
         for (const p of parts) {
             vrSetStatus(`Preparo la ${p.label}…`);
@@ -11885,7 +12006,7 @@ function vrToStudio(mode) {
     if (parts) {
         const files = parts.map(x => ({
             x: x,
-            f: stAddFile(x.buf, `${vr.name} (${x.name.toLowerCase()})`, "stem")
+            f: stAddFile(x.buf, `${vr.name} (${vr.stems.spk ? x.name : x.name.toLowerCase()})`, "stem")
         }));
         if (mode === "multi") {
             const start = st.cursor, len = parts[0].buf.duration;
@@ -16073,32 +16194,7 @@ function edSpkRender() {
 }
 
 function edSpkDrawTl() {
-    const r = edSpk.r, cv = $("ed-spk-tl");
-    if (!r || !cv) return;
-    const lanes = r.speakers.length || 1, dpr = window.devicePixelRatio || 1;
-    const w = Math.max(200, cv.clientWidth || 600), lh = 14, gap = 4, h = lanes * (lh + gap) + 16;
-    cv.style.height = h + "px";
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    const g = cv.getContext("2d");
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    const sec = r.sec || 1;
-    r.speakers.forEach((segs, k) => {
-        const y = k * (lh + gap) + 2, p = r.parts[k];
-        g.fillStyle = "rgba(255,255,255,0.05)";
-        g.fillRect(0, y, w, lh);
-        g.fillStyle = p && p.color || "#888";
-        segs.forEach(([a, b]) => g.fillRect(a / sec * w, y, Math.max(1, (b - a) / sec * w), lh));
-    });
-    g.fillStyle = "rgba(255,255,255,0.45)";
-    g.font = "10px ui-monospace, monospace";
-    g.textBaseline = "bottom";
-    g.fillText("0:00", 2, h - 1);
-    const end = stFmt ? stFmt(sec).replace(/\.\d+$/, "") : sec.toFixed(1) + " s";
-    g.textAlign = "right";
-    g.fillText(end, w - 2, h - 1);
-    g.textAlign = "left";
+    spkDrawTimeline($("ed-spk-tl"), edSpk.r);
 }
 
 function edSpkSync() {
