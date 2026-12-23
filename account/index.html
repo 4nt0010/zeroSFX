@@ -198,20 +198,20 @@
 
   <section class="panel hidden" id="mainSec" style="margin-bottom:18px">
     <div class="ghead"><h2 style="margin:0">Account principali</h2><span class="sp"></span><span class="meta" id="mcount"></span><button type="button" class="btn" id="mReload">Aggiorna</button></div>
-    <p class="note">Solo per l'admin. Per ogni account scegli cosa vede e cosa può caricare su zeroSFX, e chi può gestire gli utenti (cioè entrare in questa pagina e creare ospiti). Senza modifiche un account vede e carica tutto, ma non gestisce gli utenti. Le scelte valgono dal prossimo accesso.</p>
+    <p class="note">Predefinito: vede e carica tutto, non gestisce utenti. Valido dal prossimo accesso.</p>
     <div class="mlist" id="mlist"><div class="empty">Caricamento…</div></div>
   </section>
 
   <div class="grid2">
     <section class="panel">
       <h2>Nuovo account ospite</h2>
-      <p class="note">L'ospite entra da zeroSFX con il suo username e vede <b>solo zerONAIR</b>: scalette, cart wall e impostazioni sono sue. Gli effetti e i brani li vede solo se lo permetti.</p>
+      <p class="note">Vede <b>solo zerONAIR</b>, con scalette e impostazioni proprie.</p>
       <form id="newForm" autocomplete="off">
         <div class="field"><label for="nUser">Username</label><input id="nUser" placeholder="es. mario.rossi" required pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,39}"></div>
         <div class="field"><label for="nName">Nome (facoltativo)</label><input id="nName" placeholder="Mario Rossi · Radio Piazza"></div>
         <div class="field"><label for="nPass">Password (almeno 8 caratteri)</label><div class="row"><input id="nPass" required minlength="8"><button type="button" class="btn" id="genPass">Genera</button></div></div>
         <div class="field"><label for="nOwner">Account principale che riceve (username)</label><input id="nOwner" placeholder="vuoto = il tuo account"></div>
-        <p class="note" style="margin-top:-6px">È l'account che condivide il suo cloud con l'ospite e che vede le sue scalette, se condivise.</p>
+        <p class="note" style="margin-top:-6px">Condivide il cloud e vede le scalette dell'ospite, se attivato.</p>
         <div class="perms" id="nPerms"></div>
         <button class="btn-primary" id="newBtn" type="submit">Crea account</button>
         <div class="msg" id="newMsg"></div>
@@ -295,11 +295,11 @@ const toast = t => {
 
 const fnErr = e => {
     const c = e && e.code || "";
-    if (c === "functions/internal" || c === "functions/not-found" || c === "functions/unavailable") return "La funzione guestAdmin non risponde: controlla che sia pubblicata (Console Firebase → Functions) e guarda i suoi log. Codice: " + c;
+    if (c === "functions/internal" || c === "functions/not-found" || c === "functions/unavailable") return "Funzione guestAdmin non raggiungibile (Firebase → Functions). Codice: " + c;
     return (e && e.message ? e.message.replace(/^.*?:\s*/, "") : "errore") || "errore";
 };
 
-const PERMS = [ [ "shareLog", "Condividi le scalette", "L'account principale vede e modifica le sue scalette nel Log editor; l'ospite vede quelle della radio principale." ], [ "sfx", "Accesso agli effetti (SFX)", "Nella libreria di zerONAIR compaiono gli effetti di zeroSFX (solo ascolto)." ], [ "brani", "Accesso ai brani in cloud", "Nella libreria compaiono i Brani caricati su Firebase." ], [ "upload", "Può caricare brani nel tuo cloud", "Dal Log editor può aggiungere musica ai Brani (non cancellare)." ], [ "localOnly", "Solo file locali", "Niente effetti né brani dal cloud: usa solo le cartelle del suo PC. Le scalette restano comunque in cloud." ] ];
+const PERMS = [ [ "shareLog", "Condividi le scalette", "Nei due sensi, dal Log editor." ], [ "sfx", "Accesso agli effetti (SFX)", "Solo ascolto." ], [ "brani", "Accesso ai brani in cloud", "Visibili in libreria." ], [ "upload", "Può caricare brani nel tuo cloud", "Aggiunge, non cancella." ], [ "localOnly", "Solo file locali", "Solo cartelle del suo PC; scalette in cloud." ] ];
 
 const permsHTML = (p, prefix) => PERMS.map(([k, t, d]) => `<label class="perm${p.localOnly && [ "sfx", "brani", "upload" ].includes(k) ? " off" : ""}"><input type="checkbox" data-perm="${k}" data-for="${prefix}"${p[k] ? " checked" : ""}><div><b>${t}</b><span>${d}</span></div></label>`).join("");
 
@@ -381,7 +381,7 @@ onAuthStateChanged(auth, async user => {
             manage = false;
         }
         if (!manage) {
-            $("deniedText").textContent = "Il tuo account non ha il permesso di gestire gli utenti: chiedilo all'admin.";
+            $("deniedText").textContent = 'Serve il permesso "gestione utenti": chiedilo all\'admin.';
             $("denied").style.display = "block";
             return;
         }
@@ -415,7 +415,7 @@ async function load() {
 function render() {
     $("gcount").textContent = guests.length ? `${guests.length} account` : "";
     if (!guests.length) {
-        $("glist").innerHTML = '<div class="empty panel">Nessun account ospite. Creane uno a sinistra.</div>';
+        $("glist").innerHTML = '<div class="empty panel">Nessun account ospite.</div>';
         return;
     }
     $("glist").innerHTML = guests.map(g => {
