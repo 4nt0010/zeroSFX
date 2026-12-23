@@ -527,13 +527,13 @@ $("table").addEventListener("click", e => {
 
 function setTab(t) {
     tab = t;
-    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+    document.querySelectorAll(".tab[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
     $("drawer").classList.remove("open");
     selectedId = null;
     render();
 }
 
-document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+document.querySelectorAll(".tab[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
 
 [ "fUser", "fCountry", "fDevice", "fState" ].forEach(id => $(id).addEventListener("change", render));
 

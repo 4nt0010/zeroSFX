@@ -170,7 +170,7 @@
 
 <div class="login" id="login">
   <div class="login-card">
-    <div class="login-logo"><img src="https://firebasestorage.googleapis.com/v0/b/zerosfx-a74aa.firebasestorage.app/o/Logo.svg?alt=media&amp;token=53b40bb9-adec-43e1-8b14-0aad12bb729b" alt="zeroSFX" draggable="false" onerror="this.parentNode.classList.add('no-logo')"><span class="login-logo-text">zeroSFX</span><span class="login-logo-tag">Admin</span></div>
+    <div class="login-logo"><img src="https://firebasestorage.googleapis.com/v0/b/zerosfx-a74aa.firebasestorage.app/o/Logo.svg?alt=media&amp;token=53b40bb9-adec-43e1-8b14-0aad12bb729b" alt="zeroSFX" draggable="false" onerror="this.parentNode.classList.add('no-logo')"><span class="login-logo-text">zeroSFX</span><span class="login-logo-tag">Account</span></div>
     <p>Account ospite di zerONAIR</p>
     <form id="loginForm" autocomplete="off">
       <div class="field"><label for="loginUser">Utente</label><input id="loginUser" autocomplete="username" required></div>
@@ -296,7 +296,7 @@ const toast = t => {
 const fnErr = e => {
     const c = e && e.code || "";
     if (c === "functions/internal" || c === "functions/not-found" || c === "functions/unavailable") return "Funzione guestAdmin non raggiungibile (Firebase → Functions). Codice: " + c;
-    return (e && e.message ? e.message.replace(/^.*?:\s*/, "") : "errore") || "errore";
+    return (e && e.message ? e.message.replace(/^Firebase(Error)?:\s*/i, "") : "errore") || "errore";
 };
 
 const PERMS = [ [ "shareLog", "Condividi le scalette", "Nei due sensi, dal Log editor." ], [ "sfx", "Accesso agli effetti (SFX)", "Solo ascolto." ], [ "brani", "Accesso ai brani in cloud", "Visibili in libreria." ], [ "upload", "Può caricare brani nel tuo cloud", "Aggiunge, non cancella." ], [ "localOnly", "Solo file locali", "Solo cartelle del suo PC; scalette in cloud." ] ];
@@ -405,7 +405,7 @@ async function load() {
             add(await getDocs(query(collection(db, "guests"), where("ownerUid", "==", me.uid))));
             add(await getDocs(query(collection(db, "guests"), where("createdBy", "==", me.uid))));
         }
-        guests = [ ...map.values() ].sort((a, b) => (a.username || "").localeCompare(b.username || ""));
+        guests = [ ...map.values() ].filter(g => !g.deleted).sort((a, b) => (a.username || "").localeCompare(b.username || ""));
         render();
     } catch (e) {
         $("glist").innerHTML = `<div class="empty">Non riesco a leggere gli ospiti (${esc(e.code || e.message)}).<br>Hai pubblicato le nuove regole di Firestore?</div>`;
@@ -562,17 +562,18 @@ $("newForm").addEventListener("submit", async e => {
     msg.className = "msg";
     msg.textContent = "";
     $("newBtn").disabled = true;
+    const pw = $("nPass").value;
     try {
         const r = await guestAdmin({
             action: "create",
             username: $("nUser").value,
             name: $("nName").value,
-            password: $("nPass").value,
+            password: pw,
             owner: $("nOwner").value,
             perms: readPerms($("nPerms"))
         });
         msg.className = "msg ok";
-        msg.textContent = `Creato: username ${r.data.username} · password ${$("nPass").value} (copiala ora, poi non si vede più).`;
+        msg.textContent = `Creato: username ${r.data.username} · password ${pw} (copiala ora, poi non si vede più).`;
         $("nUser").value = "";
         $("nName").value = "";
         $("nPass").value = "";
